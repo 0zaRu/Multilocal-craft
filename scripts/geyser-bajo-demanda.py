@@ -309,6 +309,18 @@ def stop_geyser(proc):
         proc.wait()
 
 
+def despertar_java(carpeta, quien):
+    """Pide encender el servidor Java dormido (lo recoge mc-encendedor). Sin la carpeta, no hace nada."""
+    try:
+        tmp = os.path.join(carpeta, ".despertar-geyser.tmp")
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(f"geyser {quien[:60]}\n")
+        os.replace(tmp, os.path.join(carpeta, "despertar"))
+        log("Pedido también el encendido del servidor Java (estaba dormido o se comprueba).")
+    except OSError as e:
+        log(f"AVISO: no se pudo pedir el encendido del servidor Java: {e}")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Enciende Geyser solo cuando un jugador de Bedrock intenta entrar.")
     ap.add_argument("--dir", default=os.path.join(ROOT, "server 2025", "geyser"), help="carpeta de Geyser Standalone")
@@ -324,6 +336,8 @@ def main():
     ap.add_argument("--anunciar", help="IP que se anuncia a los clientes NetherNet (la de ZeroTier)")
     ap.add_argument("--siempre", action="store_true", help="Geyser siempre encendido (sin bajo demanda)")
     ap.add_argument("--transporte", default="auto", help="raknet | nethernet | both | auto (raknet en Android)")
+    ap.add_argument("--despertar", help="carpeta del servidor dormido (central: mc-sueno); al llegar un jugador de "
+                    "Bedrock se deja ahí el fichero «despertar» para encender también el servidor Java")
     ap.add_argument("--idle-min", type=float, default=3, help="minutos sin jugadores antes de apagar Geyser")
     ap.add_argument("--check-every", type=float, default=120,
                     help="segundos entre comprobaciones de seguridad ('geyser list')")
@@ -345,6 +359,8 @@ def main():
         else:
             who = wait_for_player(args.escuchar or "0.0.0.0", port, webrtc)
             log(f"Intento de conexión ({who}): arrancando Geyser. El jugador debe reintentar en ~30 s.")
+            if args.despertar:
+                despertar_java(args.despertar, who)
         run_geyser(args, workdir)
         log("Geyser apagado.")
         if args.siempre:

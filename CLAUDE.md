@@ -137,3 +137,9 @@ Not a software project: it is a **shared Minecraft server** (scripts, config and
 - `JAVA_OPTS` (.env): G1 tuned for the phone (`-XX:-ClassUnloadingWithConcurrentMark`, 4 GC threads, IHOP 30, MaxGCPauseMillis 50); `iniciar` runs with `-Xms = -Xmx` (default 3 GB on Termux, 6 GB elsewhere).
 - Termux JDK: ZGC/Shenandoah fail ("Bad system call", blocked by Android seccomp); Java Flight Recorder crashes the JVM. Only G1/Parallel/Serial work.
 - Paper/Leaf 26.x do not implement `--forceUpgrade` ("World upgrade ... not yet implemented in Paper 26.1"). Old-format chunks convert lazily on first load, which is expensive on the phone. `scripts/convertir_mundo.py` converts every existing region with `/forceload` (Chunky does NOT work: it skips existing chunks), verifies each chunk's DataVersion, and deletes the half-generated border region files `/forceload` creates. `actualizar.py` offers it after a Minecraft version change.
+
+## Servidor dormido en central (2026-12-09)
+En central, `mc-server` está apagado por defecto. Gate y Geyser entran por `mc-portero`, y `mc-encendedor` lo
+enciende al intentar entrar y lo apaga cada hora si no hay nadie. Todo está en `docker-compose.central.yml` (sin
+git) y en `~/central/mc-sueno/` (ver su `LEEME.md`). `geyser-bajo-demanda.py --despertar` es opcional: fuera de
+central no cambia nada.
